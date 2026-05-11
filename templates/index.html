@@ -20,11 +20,7 @@
       padding: 0.5rem;
     }
 
-    header {
-      text-align: center;
-      margin-bottom: 0.4rem;
-      flex-shrink: 0;
-    }
+    header { text-align: center; margin-bottom: 0.4rem; flex-shrink: 0; }
 
     .badge {
       display: inline-block;
@@ -53,10 +49,7 @@
       letter-spacing: 1px;
     }
 
-    #game-wrapper {
-      position: relative;
-      flex-shrink: 0;
-    }
+    #game-wrapper { position: relative; flex-shrink: 0; }
 
     canvas {
       display: block;
@@ -76,46 +69,118 @@
       color: rgba(255,255,255,0.6);
       flex-shrink: 0;
     }
-
     #hud span { font-weight: 700; color: #f72585; }
 
-    #overlay {
+    #pause-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 6px;
+      color: white;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    #pause-btn:hover { background: rgba(255,255,255,0.16); }
+
+    /* ── Base overlay ── */
+    .overlay {
       position: absolute;
       inset: 0;
-      display: flex;
+      display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(13, 13, 26, 0.88);
+      background: rgba(13, 13, 26, 0.92);
       border-radius: 8px;
-      gap: 0.8rem;
+      gap: 0.7rem;
+      padding: 1.2rem;
     }
+    .overlay.active { display: flex; }
 
-    #overlay h2 {
+    .overlay h2 {
       font-size: clamp(1.2rem, 3vw, 1.8rem);
       font-weight: 800;
       background: linear-gradient(90deg, #f72585, #3a86ff);
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
+      text-align: center;
     }
 
-    #overlay p { font-size: 0.9rem; color: rgba(255,255,255,0.5); }
+    .overlay p { font-size: 0.85rem; color: rgba(255,255,255,0.5); text-align: center; }
 
-    #overlay button {
-      margin-top: 0.5rem;
-      padding: 0.6rem 2rem;
-      background: linear-gradient(90deg, #f72585, #7209b7);
+    .btn {
+      padding: 0.55rem 1.8rem;
       border: none;
       border-radius: 999px;
       color: white;
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
       transition: opacity 0.2s;
     }
+    .btn:hover { opacity: 0.82; }
+    .btn-primary { background: linear-gradient(90deg, #f72585, #7209b7); }
+    .btn-ghost {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.2);
+      font-size: 0.8rem;
+      padding: 0.4rem 1.2rem;
+    }
 
-    #overlay button:hover { opacity: 0.85; }
+    /* ── Quiz overlay extras ── */
+    #quiz-question {
+      font-size: clamp(0.8rem, 2vw, 0.95rem);
+      color: white;
+      text-align: center;
+      line-height: 1.5;
+      max-width: 340px;
+    }
+
+    #quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .quiz-opt {
+      padding: 0.55rem 0.6rem;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px;
+      color: white;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .quiz-opt:hover { background: rgba(255,255,255,0.14); }
+    .quiz-opt.correct { background: rgba(0,200,100,0.25); border-color: #00c864; }
+    .quiz-opt.wrong   { background: rgba(231,57,70,0.25);  border-color: #e63946; }
+
+    #quiz-feedback {
+      font-size: 0.85rem;
+      font-weight: 700;
+      min-height: 1.2rem;
+      text-align: center;
+    }
+
+    #quiz-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center; }
+
+    /* ── D-pad ── */
+    #dpad { display: none; margin-top: 0.6rem; flex-shrink: 0; }
+    #dpad button {
+      width: 3rem; height: 3rem;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 8px;
+      color: white; font-size: 1.2rem;
+      cursor: pointer; touch-action: manipulation;
+    }
+    #dpad .row { display: flex; justify-content: center; gap: 0.3rem; margin: 0.15rem 0; }
 
     footer {
       margin-top: 0.4rem;
@@ -123,32 +188,6 @@
       color: rgba(255,255,255,0.2);
       font-family: monospace;
       flex-shrink: 0;
-    }
-
-    /* Mobile touch controls */
-    #dpad {
-      display: none;
-      margin-top: 0.6rem;
-      flex-shrink: 0;
-    }
-
-    #dpad button {
-      width: 3rem;
-      height: 3rem;
-      background: rgba(255,255,255,0.1);
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 8px;
-      color: white;
-      font-size: 1.2rem;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    #dpad .row {
-      display: flex;
-      justify-content: center;
-      gap: 0.3rem;
-      margin: 0.15rem 0;
     }
 
     @media (pointer: coarse) {
@@ -172,12 +211,27 @@
       <div>Score: <span id="score">0</span></div>
       <div>High Score: <span id="hi">0</span></div>
       <div>Level: <span id="level">1</span></div>
+      <button id="pause-btn">⏸ Pause</button>
     </div>
 
-    <div id="overlay">
-      <h2>🐍 Class 27 Snake</h2>
-      <p>New Era Solutions Academy</p>
-      <button id="startBtn">Start Game</button>
+    <!-- Start / Game-over overlay -->
+    <div id="main-overlay" class="overlay active">
+      <h2 id="overlay-title">🐍 Class 27 Snake</h2>
+      <p id="overlay-msg">New Era Solutions Academy</p>
+      <button id="startBtn" class="btn btn-primary">Start Game</button>
+    </div>
+
+    <!-- Quiz overlay -->
+    <div id="quiz-overlay" class="overlay">
+      <h2>💡 Second Chance!</h2>
+      <p>Answer correctly to keep playing with your current score</p>
+      <div id="quiz-question"></div>
+      <div id="quiz-options"></div>
+      <div id="quiz-feedback"></div>
+      <div id="quiz-actions">
+        <button id="quiz-continue" class="btn btn-primary" style="display:none">▶ Continue</button>
+        <button id="quiz-skip" class="btn btn-ghost">Skip — End Game</button>
+      </div>
     </div>
   </div>
 
@@ -189,25 +243,122 @@
   <footer>🐳 Running in Docker · class27-app</footer>
 
   <script>
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d');
-    const scoreEl = document.getElementById('score');
-    const hiEl = document.getElementById('hi');
-    const levelEl = document.getElementById('level');
-    const overlay = document.getElementById('overlay');
-    const startBtn = document.getElementById('startBtn');
-    const overlayTitle = overlay.querySelector('h2');
-    const overlayMsg = overlay.querySelector('p');
+    // ── Quiz bank ──────────────────────────────────────────────────────────────
+    const QUESTIONS = [
+      {
+        q: "What command builds a Docker image from a Dockerfile in the current directory?",
+        opts: ["A. docker run .", "B. docker build .", "C. docker create .", "D. docker start ."],
+        ans: 1
+      },
+      {
+        q: "Which Dockerfile instruction sets the working directory inside the container?",
+        opts: ["A. RUN", "B. ENV", "C. WORKDIR", "D. CMD"],
+        ans: 2
+      },
+      {
+        q: "What does the -p 8080:80 flag do when running a container?",
+        opts: ["A. Limits CPU to 80%", "B. Maps host port 8080 to container port 80", "C. Sets memory to 80MB", "D. Exposes port 8080 internally"],
+        ans: 1
+      },
+      {
+        q: "Which command lists all running Docker containers?",
+        opts: ["A. docker images", "B. docker ps", "C. docker ls", "D. docker list"],
+        ans: 1
+      },
+      {
+        q: "What is a Docker volume primarily used for?",
+        opts: ["A. Speeding up builds", "B. Reducing image size", "C. Persisting data beyond container lifecycle", "D. Networking containers"],
+        ans: 2
+      },
+      {
+        q: "Which command removes a stopped container?",
+        opts: ["A. docker delete", "B. docker stop", "C. docker rm", "D. docker kill"],
+        ans: 2
+      },
+      {
+        q: "What does docker-compose up -d do?",
+        opts: ["A. Stops all services", "B. Starts services in detached (background) mode", "C. Deletes volumes", "D. Rebuilds images only"],
+        ans: 1
+      },
+      {
+        q: "In Docker networking, which driver creates an isolated network on a single host?",
+        opts: ["A. host", "B. overlay", "C. none", "D. bridge"],
+        ans: 3
+      },
+      {
+        q: "What is Docker Hub?",
+        opts: ["A. A container runtime", "B. A public registry for Docker images", "C. A Docker CLI plugin", "D. A networking tool"],
+        ans: 1
+      },
+      {
+        q: "Which command tags an image before pushing to a registry?",
+        opts: ["A. docker label", "B. docker name", "C. docker tag", "D. docker push --tag"],
+        ans: 2
+      },
+      {
+        q: "What does the EXPOSE instruction in a Dockerfile do?",
+        opts: ["A. Publishes the port to the host automatically", "B. Documents which port the container listens on", "C. Opens a firewall rule", "D. Maps a volume"],
+        ans: 1
+      },
+      {
+        q: "How do you exec into a running container interactively?",
+        opts: ["A. docker run -it <id>", "B. docker attach <id>", "C. docker exec -it <id> bash", "D. docker shell <id>"],
+        ans: 2
+      },
+      {
+        q: "What is the difference between a bind mount and a named volume?",
+        opts: ["A. No difference", "B. Bind mounts use a host path; named volumes are managed by Docker", "C. Named volumes are faster", "D. Bind mounts only work on Linux"],
+        ans: 1
+      },
+      {
+        q: "Which file is used to ignore files when building a Docker image?",
+        opts: ["A. .gitignore", "B. .dockerignore", "C. Dockerfile.ignore", "D. .buildignore"],
+        ans: 1
+      },
+      {
+        q: "On a custom bridge network, how do containers resolve each other?",
+        opts: ["A. By IP address only", "B. Via DNS using container names", "C. Through the host's /etc/hosts", "D. They cannot communicate"],
+        ans: 1
+      }
+    ];
+
+    let usedQuestions = [];
+
+    function getQuestion() {
+      if (usedQuestions.length === QUESTIONS.length) usedQuestions = [];
+      const remaining = QUESTIONS.filter((_, i) => !usedQuestions.includes(i));
+      const idx = QUESTIONS.indexOf(remaining[Math.floor(Math.random() * remaining.length)]);
+      usedQuestions.push(idx);
+      return QUESTIONS[idx];
+    }
+
+    // ── Game state ─────────────────────────────────────────────────────────────
+    const canvas   = document.getElementById('canvas');
+    const ctx      = canvas.getContext('2d');
+    const scoreEl  = document.getElementById('score');
+    const hiEl     = document.getElementById('hi');
+    const levelEl  = document.getElementById('level');
+
+    const mainOverlay  = document.getElementById('main-overlay');
+    const overlayTitle = document.getElementById('overlay-title');
+    const overlayMsg   = document.getElementById('overlay-msg');
+    const startBtn     = document.getElementById('startBtn');
+
+    const quizOverlay   = document.getElementById('quiz-overlay');
+    const quizQuestion  = document.getElementById('quiz-question');
+    const quizOptions   = document.getElementById('quiz-options');
+    const quizFeedback  = document.getElementById('quiz-feedback');
+    const quizContinue  = document.getElementById('quiz-continue');
+    const quizSkip      = document.getElementById('quiz-skip');
 
     const GRID = 20;
     let COLS, ROWS;
     let snake, dir, nextDir, food, score, hiScore = 0, level, speed, loop;
 
     function resizeCanvas() {
-      // Reserve space for header (~80px), hud (~36px), footer (~30px), dpad if touch (~80px), padding
       const reserved = window.matchMedia('(pointer: coarse)').matches ? 240 : 160;
       const size = Math.floor(Math.min(window.innerWidth - 16, window.innerHeight - reserved) / GRID) * GRID;
-      canvas.width = size;
+      canvas.width  = size;
       canvas.height = size;
       COLS = size / GRID;
       ROWS = size / GRID;
@@ -215,14 +366,14 @@
 
     function init() {
       resizeCanvas();
-      snake = [{ x: Math.floor(COLS/2), y: Math.floor(ROWS/2) },
-               { x: Math.floor(COLS/2) - 1, y: Math.floor(ROWS/2) },
-               { x: Math.floor(COLS/2) - 2, y: Math.floor(ROWS/2) }];
-      dir = { x: 1, y: 0 };
+      snake   = [{ x: Math.floor(COLS/2), y: Math.floor(ROWS/2) },
+                 { x: Math.floor(COLS/2)-1, y: Math.floor(ROWS/2) },
+                 { x: Math.floor(COLS/2)-2, y: Math.floor(ROWS/2) }];
+      dir     = { x: 1, y: 0 };
       nextDir = { x: 1, y: 0 };
-      score = 0;
-      level = 1;
-      speed = 150;
+      score   = 0;
+      level   = 1;
+      speed   = 150;
       scoreEl.textContent = 0;
       levelEl.textContent = 1;
       placeFood();
@@ -239,7 +390,6 @@
     function step() {
       dir = nextDir;
       const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
-
       if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) return gameOver();
       if (snake.some(s => s.x === head.x && s.y === head.y)) return gameOver();
 
@@ -267,37 +417,30 @@
       ctx.fillStyle = '#0d0d1a';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Grid dots
       ctx.fillStyle = 'rgba(255,255,255,0.03)';
       for (let x = 0; x < COLS; x++)
         for (let y = 0; y < ROWS; y++)
-          ctx.fillRect(x * GRID + GRID/2 - 1, y * GRID + GRID/2 - 1, 2, 2);
+          ctx.fillRect(x*GRID + GRID/2-1, y*GRID + GRID/2-1, 2, 2);
 
-      // Food
-      const fx = food.x * GRID + GRID/2, fy = food.y * GRID + GRID/2;
-      const foodGrad = ctx.createRadialGradient(fx, fy, 1, fx, fy, GRID/2);
-      foodGrad.addColorStop(0, '#f72585');
-      foodGrad.addColorStop(1, '#7209b7');
-      ctx.beginPath();
-      ctx.arc(fx, fy, GRID/2 - 2, 0, Math.PI * 2);
-      ctx.fillStyle = foodGrad;
-      ctx.fill();
+      const fx = food.x*GRID + GRID/2, fy = food.y*GRID + GRID/2;
+      const fg = ctx.createRadialGradient(fx, fy, 1, fx, fy, GRID/2);
+      fg.addColorStop(0, '#f72585'); fg.addColorStop(1, '#7209b7');
+      ctx.beginPath(); ctx.arc(fx, fy, GRID/2-2, 0, Math.PI*2);
+      ctx.fillStyle = fg; ctx.fill();
 
-      // Snake
       snake.forEach((seg, i) => {
-        const x = seg.x * GRID, y = seg.y * GRID;
+        const x = seg.x*GRID, y = seg.y*GRID;
         ctx.beginPath();
-        ctx.roundRect(x + 1, y + 1, GRID - 2, GRID - 2, i === 0 ? 6 : 4);
+        ctx.roundRect(x+1, y+1, GRID-2, GRID-2, i===0 ? 6 : 4);
         const t = i / snake.length;
-        const g = ctx.createLinearGradient(x, y, x + GRID, y + GRID);
-        g.addColorStop(0, `hsl(${200 + t*80}, 90%, ${60 - t*20}%)`);
-        g.addColorStop(1, `hsl(${260 + t*60}, 80%, ${50 - t*15}%)`);
-        ctx.fillStyle = g;
-        ctx.fill();
+        const g = ctx.createLinearGradient(x, y, x+GRID, y+GRID);
+        g.addColorStop(0, `hsl(${200+t*80},90%,${60-t*20}%)`);
+        g.addColorStop(1, `hsl(${260+t*60},80%,${50-t*15}%)`);
+        ctx.fillStyle = g; ctx.fill();
 
         if (i === 0) {
-          const ex = dir.x === 0 ? [4,12] : dir.x > 0 ? [12,12] : [4,4];
-          const ey = dir.y === 0 ? [4,12] : dir.y > 0 ? [12,12] : [4,4];
+          const ex = dir.x===0 ? [4,12] : dir.x>0 ? [12,12] : [4,4];
+          const ey = dir.y===0 ? [4,12] : dir.y>0 ? [12,12] : [4,4];
           ctx.fillStyle = 'white';
           [[ex[0],ey[0]],[ex[1],ey[1]]].forEach(([ex,ey]) => {
             ctx.beginPath(); ctx.arc(x+ex, y+ey, 2, 0, Math.PI*2); ctx.fill();
@@ -310,20 +453,85 @@
       });
     }
 
+    // ── Quiz logic ─────────────────────────────────────────────────────────────
+    function showQuiz() {
+      quizOverlay.classList.add('active');
+      quizFeedback.textContent = '';
+      quizContinue.style.display = 'none';
+      quizSkip.textContent = 'Skip — End Game';
+
+      const q = getQuestion();
+      quizQuestion.textContent = q.q;
+      quizOptions.innerHTML = '';
+
+      q.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => handleAnswer(i, q.ans, btn));
+        quizOptions.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(chosen, correct, btn) {
+      // Disable all options
+      quizOptions.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+
+      if (chosen === correct) {
+        btn.classList.add('correct');
+        quizFeedback.style.color = '#00c864';
+        quizFeedback.textContent = '✅ Correct! You earned a second life!';
+        quizContinue.style.display = 'inline-block';
+        quizSkip.textContent = 'End Game Instead';
+      } else {
+        btn.classList.add('wrong');
+        quizOptions.querySelectorAll('.quiz-opt')[correct].classList.add('correct');
+        quizFeedback.style.color = '#e63946';
+        quizFeedback.textContent = '❌ Wrong answer. Game over.';
+        quizContinue.style.display = 'none';
+      }
+    }
+
+    quizContinue.addEventListener('click', () => {
+      quizOverlay.classList.remove('active');
+      // Respawn at center keeping current length, score, and level
+      resizeCanvas();
+      const len = snake.length;
+      snake = [];
+      for (let i = 0; i < len; i++)
+        snake.push({ x: Math.floor(COLS/2) - i, y: Math.floor(ROWS/2) });
+      dir     = { x: 1, y: 0 };
+      nextDir = { x: 1, y: 0 };
+      placeFood();
+      draw();
+      clearInterval(loop);
+      loop = setInterval(step, speed);
+    });
+
+    quizSkip.addEventListener('click', () => {
+      quizOverlay.classList.remove('active');
+      showFinalGameOver();
+    });
+
+    function gameOver() {
+      clearInterval(loop);
+      showQuiz();
+    }
+
+    function showFinalGameOver() {
+      overlayTitle.textContent = '💀 Game Over';
+      overlayMsg.textContent   = `Final Score: ${score}`;
+      startBtn.textContent     = 'Play Again';
+      mainOverlay.classList.add('active');
+    }
+
+    // ── Start ──────────────────────────────────────────────────────────────────
     function startGame() {
-      overlay.style.display = 'none';
+      mainOverlay.classList.remove('active');
       init();
       draw();
       clearInterval(loop);
       loop = setInterval(step, speed);
-    }
-
-    function gameOver() {
-      clearInterval(loop);
-      overlayTitle.textContent = '💀 Game Over';
-      overlayMsg.textContent = `Score: ${score}`;
-      startBtn.textContent = 'Play Again';
-      overlay.style.display = 'flex';
     }
 
     startBtn.addEventListener('click', startGame);
@@ -338,18 +546,14 @@
       if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
     });
 
-    // D-pad touch controls
     document.getElementById('up').addEventListener('click',    () => { if (dir.y !== 1)  nextDir = {x:0,y:-1}; });
     document.getElementById('down').addEventListener('click',  () => { if (dir.y !== -1) nextDir = {x:0,y:1};  });
     document.getElementById('left').addEventListener('click',  () => { if (dir.x !== 1)  nextDir = {x:-1,y:0}; });
     document.getElementById('right').addEventListener('click', () => { if (dir.x !== -1) nextDir = {x:1,y:0};  });
 
-    // Resize handler
     window.addEventListener('resize', () => {
-      if (overlay.style.display === 'none') {
-        // game running — resize and redraw current state
+      if (!mainOverlay.classList.contains('active') && !quizOverlay.classList.contains('active')) {
         resizeCanvas();
-        // clamp snake positions to new grid
         snake = snake.filter(s => s.x < COLS && s.y < ROWS);
         if (snake.length < 1) return gameOver();
         if (food.x >= COLS || food.y >= ROWS) placeFood();
