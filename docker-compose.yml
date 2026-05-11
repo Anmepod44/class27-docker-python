@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .
+    image: class27-app:latest
+    container_name: class27-web
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./templates:/app/templates   # live-reload templates without rebuild
+    networks:
+      - class27-net
+
+networks:
+  class27-net:
+    driver: bridge
