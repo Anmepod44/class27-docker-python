@@ -221,6 +221,13 @@
       <button id="startBtn" class="btn btn-primary">Start Game</button>
     </div>
 
+    <!-- Pause overlay -->
+    <div id="pause-overlay" class="overlay">
+      <h2>⏸ Paused</h2>
+      <p>Game is paused</p>
+      <button id="resumeBtn" class="btn btn-primary">▶ Resume</button>
+    </div>
+
     <!-- Quiz overlay -->
     <div id="quiz-overlay" class="overlay">
       <h2>💡 Second Chance!</h2>
@@ -453,6 +460,12 @@
       });
     }
 
+    // ── Pause ──────────────────────────────────────────────────────────────────
+    const pauseOverlay = document.getElementById('pause-overlay');
+    const pauseBtn     = document.getElementById('pause-btn');
+    const resumeBtn    = document.getElementById('resumeBtn');
+    let paused = false;
+
     // ── Quiz logic ─────────────────────────────────────────────────────────────
     function showQuiz() {
       quizOverlay.classList.add('active');
@@ -494,6 +507,8 @@
 
     quizContinue.addEventListener('click', () => {
       quizOverlay.classList.remove('active');
+      paused = false;
+      pauseBtn.textContent = '⏸ Pause';
       // Respawn at center keeping current length, score, and level
       resizeCanvas();
       const len = snake.length;
@@ -528,6 +543,8 @@
     // ── Start ──────────────────────────────────────────────────────────────────
     function startGame() {
       mainOverlay.classList.remove('active');
+      paused = false;
+      pauseBtn.textContent = '⏸ Pause';
       init();
       draw();
       clearInterval(loop);
@@ -535,6 +552,28 @@
     }
 
     startBtn.addEventListener('click', startGame);
+
+    function togglePause() {
+      if (mainOverlay.classList.contains('active') || quizOverlay.classList.contains('active')) return;
+      paused = !paused;
+      if (paused) {
+        clearInterval(loop);
+        pauseOverlay.classList.add('active');
+        pauseBtn.textContent = '▶ Resume';
+      } else {
+        pauseOverlay.classList.remove('active');
+        pauseBtn.textContent = '⏸ Pause';
+        loop = setInterval(step, speed);
+      }
+    }
+
+    pauseBtn.addEventListener('click', togglePause);
+    resumeBtn.addEventListener('click', togglePause);
+
+    // 'P' key to pause
+    document.addEventListener('keydown', e => {
+      if (e.key === 'p' || e.key === 'P') togglePause();
+    });
 
     document.addEventListener('keydown', e => {
       switch (e.key) {
