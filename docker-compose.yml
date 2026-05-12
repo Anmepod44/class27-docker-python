@@ -6,10 +6,39 @@ services:
     ports:
       - "5000:5000"
     volumes:
-      - ./templates:/app/templates   # live-reload templates without rebuild
+      - ./templates:/app/templates
     networks:
       - class27-net
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=class27
+      - DB_USER=class27user
+      - DB_PASSWORD=class27pass
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    container_name: class27-db
+    environment:
+      POSTGRES_DB: class27
+      POSTGRES_USER: class27user
+      POSTGRES_PASSWORD: class27pass
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - class27-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U class27user -d class27"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
 networks:
   class27-net:
     driver: bridge
+
+volumes:
+  pgdata:

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Discovery — Class 27</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      font-family: 'Segoe UI', sans-serif;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+      gap: 2rem;
+    }
+
+    header { text-align: center; }
+
+    .badge {
+      display: inline-block;
+      background: #e63946;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 0.2rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+    }
+
+    header h1 {
+      font-size: clamp(1.4rem, 4vw, 2.2rem);
+      font-weight: 800;
+      background: linear-gradient(90deg, #f72585, #7209b7, #3a86ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p { color: rgba(255,255,255,0.4); font-size: 0.85rem; margin-top: 0.3rem; }
+
+    /* ── Architecture diagram ── */
+    .arch {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 700px;
+    }
+
+    .node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1.4rem 1.8rem;
+      background: rgba(255,255,255,0.05);
+      border: 2px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      min-width: 160px;
+      transition: border-color 0.4s, box-shadow 0.4s;
+      position: relative;
+    }
+
+    .node.online  { border-color: #00c864; box-shadow: 0 0 24px rgba(0,200,100,0.25); }
+    .node.offline { border-color: #e63946; box-shadow: 0 0 24px rgba(231,57,70,0.25); }
+    .node.checking{ border-color: rgba(255,255,255,0.3); }
+
+    .node-icon { font-size: 2.4rem; }
+
+    .node-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .node-detail {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.45);
+      text-align: center;
+    }
+
+    .status-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      transition: background 0.4s;
+      position: absolute;
+      top: 12px; right: 12px;
+    }
+    .online  .status-dot { background: #00c864; box-shadow: 0 0 6px #00c864; animation: pulse 2s infinite; }
+    .offline .status-dot { background: #e63946; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(1.4); }
+    }
+
+    /* ── Animated pipe between nodes ── */
+    .pipe {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100px;
+      height: 40px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .pipe-line {
+      width: 100%;
+      height: 3px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .pipe-line::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -60%;
+      width: 60%;
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, transparent, #3a86ff, transparent);
+      animation: flow 1.6s linear infinite;
+    }
+
+    .pipe.active .pipe-line { background: rgba(58,134,255,0.2); }
+    .pipe.active .pipe-line::after { background: linear-gradient(90deg, transparent, #3a86ff, #f72585, transparent); }
+    .pipe.inactive .pipe-line::after { display: none; }
+
+    @keyframes flow {
+      from { left: -60%; }
+      to   { left: 110%; }
+    }
+
+    .pipe-label {
+      position: absolute;
+      top: -18px;
+      font-size: 0.62rem;
+      color: rgba(255,255,255,0.35);
+      white-space: nowrap;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Status cards ── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      width: 100%;
+      max-width: 700px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+    }
+
+    .card-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 0.4rem;
+    }
+
+    .card-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: white;
+      word-break: break-all;
+    }
+
+    .card-value.ok     { color: #00c864; }
+    .card-value.error  { color: #e63946; }
+    .card-value.muted  { color: rgba(255,255,255,0.4); font-weight: 400; font-size: 0.85rem; }
+
+    /* ── Leaderboard ── */
+    .leaderboard {
+      width: 100%;
+      max-width: 700px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .lb-header {
+      padding: 0.9rem 1.2rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .lb-header span { font-size: 0.72rem; color: rgba(255,255,255,0.35); font-weight: 400; }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    th {
+      text-align: left;
+      padding: 0.5rem 1.2rem;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: rgba(255,255,255,0.3);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    td {
+      padding: 0.6rem 1.2rem;
+      font-size: 0.85rem;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.03); }
+
+    td.rank { color: rgba(255,255,255,0.3); width: 2rem; }
+    td.score-val { font-weight: 700; color: #f72585; }
+    td.level-val { color: #3a86ff; }
+
+    #lb-empty {
+      padding: 2rem;
+      text-align: center;
+      color: rgba(255,255,255,0.25);
+      font-size: 0.85rem;
+    }
+
+    /* ── Nav ── */
+    .nav-link {
+      display: inline-block;
+      padding: 0.5rem 1.4rem;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 999px;
+      color: white;
+      text-decoration: none;
+      font-size: 0.82rem;
+      transition: background 0.2s;
+    }
+    .nav-link:hover { background: rgba(255,255,255,0.14); }
+
+    footer {
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.2);
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="badge">New Era Solutions Academy</div>
+    <h1>Service Discovery</h1>
+    <p>Class 27 — Docker Networking Demo</p>
+  </header>
+
+  <!-- Architecture diagram -->
+  <div class="arch">
+    <div class="node checking" id="node-web">
+      <div class="status-dot"></div>
+      <div class="node-icon">🌐</div>
+      <div class="node-name">Web App</div>
+      <div class="node-detail">Flask · Port 5000<br>class27-web</div>
+    </div>
+
+    <div class="pipe" id="pipe">
+      <div class="pipe-line"></div>
+      <div class="pipe-label">class27-net</div>
+    </div>
+
+    <div class="node checking" id="node-db">
+      <div class="status-dot"></div>
+      <div class="node-icon">🗄️</div>
+      <div class="node-name">PostgreSQL</div>
+      <div class="node-detail">Port 5432<br>class27-db</div>
+    </div>
+  </div>
+
+  <!-- Status cards -->
+  <div class="cards">
+    <div class="card">
+      <div class="card-label">Web Status</div>
+      <div class="card-value" id="card-web">Checking…</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Database Status</div>
+      <div class="card-value" id="card-db">Checking…</div>
+    </div>
+    <div class="card">
+      <div class="card-label">DB Version</div>
+      <div class="card-value muted" id="card-version">—</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Last Checked</div>
+      <div class="card-value muted" id="card-time">—</div>
+    </div>
+  </div>
+
+  <!-- Leaderboard -->
+  <div class="leaderboard">
+    <div class="lb-header">
+      🏆 Top Scores <span id="lb-status">loading…</span>
+    </div>
+    <div id="lb-empty">Loading scores…</div>
+    <table id="lb-table" style="display:none">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Player</th>
+          <th>Score</th>
+          <th>Level</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody id="lb-body"></tbody>
+    </table>
+  </div>
+
+  <a href="/" class="nav-link">🐍 Back to Game</a>
+
+  <footer>🐳 Running in Docker · class27-app · class27-net</footer>
+
+  <script>
+    async function checkStatus() {
+      const nodeWeb  = document.getElementById('node-web');
+      const nodeDb   = document.getElementById('node-db');
+      const pipe     = document.getElementById('pipe');
+      const cardWeb  = document.getElementById('card-web');
+      const cardDb   = document.getElementById('card-db');
+      const cardVer  = document.getElementById('card-version');
+      const cardTime = document.getElementById('card-time');
+
+      try {
+        const res  = await fetch('/status');
+        const data = await res.json();
+
+        // Web node — always ok if we got here
+        nodeWeb.className = 'node online';
+        cardWeb.textContent = '✓ Online';
+        cardWeb.className = 'card-value ok';
+
+        // DB node
+        if (data.db === 'ok') {
+          nodeDb.className = 'node online';
+          cardDb.textContent = '✓ Online';
+          cardDb.className = 'card-value ok';
+          cardVer.textContent = data.db_version || '—';
+          pipe.className = 'pipe active';
+        } else {
+          nodeDb.className = 'node offline';
+          cardDb.textContent = '✗ Offline';
+          cardDb.className = 'card-value error';
+          cardVer.textContent = data.error || 'Connection failed';
+          pipe.className = 'pipe inactive';
+        }
+
+      } catch {
+        nodeWeb.className = 'node offline';
+        nodeDb.className  = 'node offline';
+        pipe.className    = 'pipe inactive';
+        cardWeb.textContent = '✗ Unreachable';
+        cardWeb.className   = 'card-value error';
+        cardDb.textContent  = '✗ Unknown';
+        cardDb.className    = 'card-value error';
+      }
+
+      cardTime.textContent = new Date().toLocaleTimeString();
+    }
+
+    async function loadScores() {
+      const lbEmpty  = document.getElementById('lb-empty');
+      const lbTable  = document.getElementById('lb-table');
+      const lbBody   = document.getElementById('lb-body');
+      const lbStatus = document.getElementById('lb-status');
+
+      try {
+        const res    = await fetch('/api/scores');
+        const scores = await res.json();
+
+        if (scores.error) throw new Error(scores.error);
+
+        lbStatus.textContent = `${scores.length} entries`;
+
+        if (scores.length === 0) {
+          lbEmpty.textContent = 'No scores yet — play a game!';
+          lbEmpty.style.display = 'block';
+          lbTable.style.display = 'none';
+          return;
+        }
+
+        lbBody.innerHTML = scores.map((s, i) => `
+          <tr>
+            <td class="rank">${i + 1}</td>
+            <td>${s.player}</td>
+            <td class="score-val">${s.score}</td>
+            <td class="level-val">${s.level}</td>
+            <td style="color:rgba(255,255,255,0.35);font-size:0.75rem">${s.date}</td>
+          </tr>
+        `).join('');
+
+        lbEmpty.style.display = 'none';
+        lbTable.style.display = 'table';
+
+      } catch (e) {
+        lbEmpty.textContent = 'Could not load scores — database may be offline.';
+        lbStatus.textContent = 'error';
+      }
+    }
+
+    // Initial load
+    checkStatus();
+    loadScores();
+
+    // Poll every 5 seconds
+    setInterval(checkStatus, 5000);
+    setInterval(loadScores, 10000);
+  </script>
+
+</body>
+</html>

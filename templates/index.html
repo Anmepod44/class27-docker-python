@@ -247,7 +247,19 @@
     <div class="row"><button id="left">◀</button><button id="down">▼</button><button id="right">▶</button></div>
   </div>
 
-  <footer>🐳 Running in Docker · class27-app</footer>
+  <a href="/discovery" class="nav-link" style="
+    position: fixed; bottom: 1rem; right: 1rem;
+    display: inline-block;
+    padding: 0.4rem 1rem;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 999px;
+    color: white;
+    text-decoration: none;
+    font-size: 0.72rem;
+    font-family: 'Segoe UI', sans-serif;
+    z-index: 10;
+  ">🔍 Discovery</a>
 
   <script>
     // ── Quiz bank ──────────────────────────────────────────────────────────────
@@ -538,6 +550,18 @@
       overlayMsg.textContent   = `Final Score: ${score}`;
       startBtn.textContent     = 'Play Again';
       mainOverlay.classList.add('active');
+      saveScore('Anonymous', score, level);
+    }
+
+    // ── Save score to DB ───────────────────────────────────────────────────────
+    async function saveScore(player, score, level) {
+      try {
+        await fetch('/api/scores', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ player, score, level })
+        });
+      } catch { /* silently fail if DB is down */ }
     }
 
     // ── Start ──────────────────────────────────────────────────────────────────
@@ -570,12 +594,8 @@
     pauseBtn.addEventListener('click', togglePause);
     resumeBtn.addEventListener('click', togglePause);
 
-    // 'P' key to pause
     document.addEventListener('keydown', e => {
       if (e.key === 'p' || e.key === 'P') togglePause();
-    });
-
-    document.addEventListener('keydown', e => {
       switch (e.key) {
         case 'ArrowUp':    case 'w': case 'W': if (dir.y !== 1)  nextDir = {x:0,y:-1}; break;
         case 'ArrowDown':  case 's': case 'S': if (dir.y !== -1) nextDir = {x:0,y:1};  break;
@@ -600,6 +620,8 @@
       }
     });
   </script>
+
+  <footer>🐳 Running in Docker · class27-app</footer>
 
 </body>
 </html>
