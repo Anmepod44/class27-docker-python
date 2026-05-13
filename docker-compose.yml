@@ -1,44 +1,93 @@
+# =============================================================
+# CLASS 27 — New Era Solutions Academy
+# STUDENT EXERCISE: Complete this docker-compose.yml
+# =============================================================
+#
+# GOAL: Define two services — a Flask web app and a PostgreSQL
+#       database — that communicate over a shared Docker network.
+#
+# REQUIREMENTS:
+#   Web service (web):
+#   - Build from the local Dockerfile
+#   - Tag the image as class27-app:latest
+#   - Name the container class27-web
+#   - Map port 5000 on the host to port 5000 in the container
+#   - Mount ./templates into /app/templates (bind mount)
+#   - Connect to the custom network
+#   - Pass DB connection details as environment variables:
+#       DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD
+#   - Only start after the database is healthy
+#
+#   Database service (db):
+#   - Use the official postgres image, alpine variant, version 16
+#   - Name the container class27-db
+#   - Set POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD via environment
+#   - Persist data using a named volume mounted at /var/lib/postgresql/data
+#   - Connect to the custom network
+#   - Add a healthcheck using pg_isready
+#
+#   Network:
+#   - Define a custom bridge network called class27-net
+#
+#   Volumes:
+#   - Declare the named volume used by the database
+#
+# HINTS:
+#   - depends_on with condition: service_healthy waits for the healthcheck
+#   - healthcheck test for postgres: pg_isready -U <user> -d <dbname>
+#   - Named volumes must be declared at the top level under `volumes:`
+#   - Bridge is the default network driver
+# =============================================================
+
+
 services:
+
+  # --- Web Application ---
   web:
-    build: .
-    image: class27-app:latest
-    container_name: class27-web
+    build: ___________
+    image: ___________
+    container_name: ___________
     ports:
-      - "5000:5000"
+      - "___________:___________"
     volumes:
-      - ./templates:/app/templates
+      - ___________:___________
     networks:
-      - class27-net
+      - ___________
     environment:
-      - DB_HOST=db
-      - DB_PORT=5432
-      - DB_NAME=class27
-      - DB_USER=class27user
-      - DB_PASSWORD=class27pass
+      - DB_HOST=___________
+      - DB_PORT=___________
+      - DB_NAME=___________
+      - DB_USER=___________
+      - DB_PASSWORD=___________
     depends_on:
       db:
-        condition: service_healthy
+        condition: ___________
 
+  # --- PostgreSQL Database ---
   db:
-    image: postgres:16-alpine
-    container_name: class27-db
+    image: ___________
+    container_name: ___________
     environment:
-      POSTGRES_DB: class27
-      POSTGRES_USER: class27user
-      POSTGRES_PASSWORD: class27pass
+      POSTGRES_DB: ___________
+      POSTGRES_USER: ___________
+      POSTGRES_PASSWORD: ___________
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - ___________:___________
     networks:
-      - class27-net
+      - ___________
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U class27user -d class27"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
+      test: ___________
+      interval: ___________
+      timeout: ___________
+      retries: ___________
 
+
+# --- Network Definition ---
 networks:
-  class27-net:
-    driver: bridge
+  ___________:
+    driver: ___________
 
+
+# --- Volume Definition ---
 volumes:
-  pgdata:
+  ___________:
